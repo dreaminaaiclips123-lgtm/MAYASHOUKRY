@@ -1,26 +1,307 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-bg: #0f0f0e;
+  --color-surface: #191917;
+  --color-ink: #f3f0e8;
+  --color-muted: #aaa79c;
+  --color-accent: #eff123;
+  --color-accent-ink: #0f0f0e;
+  --color-pink: #e9427a;
+  --color-orange: #f2731d;
+  --color-cream: #f1e6d0;
+  --color-leaf: #2e8f4e;
+  --color-grape: #6a5cf0;
+
+  --font-sans: var(--font-bricolage), "Helvetica Neue", Arial, sans-serif;
+
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+::selection {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Film grain over everything: fixed + pointer-events-none so it never repaints on scroll. */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Custom cursor active: hide the native one (fine pointers only; the class
+   is only added on non-reduced-motion desktop). */
+html.custom-cursor,
+html.custom-cursor * {
+  cursor: none;
+}
+
+.cursor-dot {
+  display: none;
+}
+
+html.custom-cursor .cursor-dot {
+  display: block;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ---------- Hero load-in choreography ---------- */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(110%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-line {
+  overflow: hidden;
+}
+
+.hero-line > * {
+  display: block;
+  animation: rise 900ms var(--ease-out-strong) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.hero-fade {
+  animation: fade-in 700ms ease-out both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* ---------- Scroll reveal (driven by Reveal.tsx) ---------- */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 700ms var(--ease-out-strong),
+    transform 700ms var(--ease-out-strong);
+  transition-delay: var(--d, 0ms);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ---------- Sticker-card scroll reveal: tilted, clipped, springs straight ---------- */
+
+.reveal-tilt {
+  opacity: 0;
+  clip-path: inset(14% 8% 14% 8% round 24px);
+  transform: translateY(36px) rotate(var(--tilt, -3deg)) scale(0.96);
+  transition:
+    opacity 700ms var(--ease-out-strong),
+    clip-path 900ms var(--ease-out-strong),
+    transform 900ms var(--ease-out-strong);
+  transition-delay: var(--d, 0ms);
+}
+
+.reveal-tilt.is-visible {
+  opacity: 1;
+  clip-path: inset(0 0 0 0 round 0px);
+  transform: translateY(0) rotate(var(--rest, 0deg)) scale(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .reveal-tilt.is-visible:hover {
+    transform: translateY(0) rotate(0deg) scale(1.01);
+  }
+}
+
+/* ---------- Marquee ---------- */
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  animation: marquee 36s linear infinite;
+}
+
+/* ---------- Availability ticker (vertical line roll) ---------- */
+
+@keyframes ticker-roll {
+  0%,
+  40% {
+    transform: translateY(0);
+  }
+  50%,
+  90% {
+    transform: translateY(-1.4em);
+  }
+  100% {
+    transform: translateY(-2.8em);
+  }
+}
+
+.ticker-roll {
+  animation: ticker-roll 6s var(--ease-in-out-strong) infinite;
+}
+
+/* ---------- Slow daisy spin ---------- */
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin-slow {
+  animation: spin-slow 32s linear infinite;
+}
+
+/* ---------- Tactile press feedback ---------- */
+
+.pressable {
+  transition: transform 160ms var(--ease-out-strong);
+}
+
+.pressable:active {
+  transform: scale(0.97);
+}
+
+/* ---------- Work card hover ---------- */
+
+.work-card img {
+  transition: transform 600ms var(--ease-out-strong);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .work-card:hover img {
+    transform: scale(1.04);
+  }
+}
+
+/* ---------- Accent link underline sweep ---------- */
+
+.sweep-link {
+  position: relative;
+}
+
+.sweep-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  height: 2px;
+  width: 100%;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 300ms var(--ease-out-strong);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sweep-link:hover::after,
+  .work-card:hover .sweep-link::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+/* ---------- Big contact CTA fill ---------- */
+
+.cta-fill {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: color 450ms var(--ease-out-strong);
+}
+
+.cta-fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-accent);
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 450ms var(--ease-out-strong);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cta-fill:hover::before {
+    clip-path: inset(0 0 0 0);
+  }
+  .cta-fill:hover {
+    color: var(--color-accent-ink);
+  }
+}
+
+/* ---------- Reduced motion: keep fades, kill movement ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-line > * {
+    animation: fade-in 300ms ease-out both;
+  }
+
+  .reveal {
+    transform: none;
+    transition: opacity 300ms ease-out;
+  }
+
+  .marquee-track,
+  .spin-slow,
+  .ticker-roll,
+  .animate-ping {
+    animation: none;
+  }
+
+  .work-card img,
+  .pressable,
+  .cta-fill::before {
+    transition: none;
+  }
+
+  .reveal-tilt {
+    clip-path: none;
+    transform: none;
+    transition: opacity 300ms ease-out;
+  }
 }

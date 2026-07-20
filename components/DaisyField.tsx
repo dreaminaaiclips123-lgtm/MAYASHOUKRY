@@ -18,7 +18,6 @@ export default function DaisyField({ className }: { className?: string }) {
 
     // Queried per-event, not once at mount: emulation modes and external
     // display changes can flip these after load.
-    const reduceMotionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointerMq = window.matchMedia("(hover: hover) and (pointer: fine)");
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -201,16 +200,43 @@ export default function DaisyField({ className }: { className?: string }) {
       }
     };
 
-    const onMove = (e: PointerEvent) => {
-      if (reduceMotionMq.matches || !finePointerMq.matches) return;
+    // The scatter is driven by the user's own gesture (mouse, touch drag, or
+    // tap), so it runs even under reduced motion — it's feedback, not ambient.
+    const setPointer = (e: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
       pointer.x = e.clientX - rect.left;
       pointer.y = e.clientY - rect.top;
       wake();
     };
+    const onMove = (e: PointerEvent) => {
+      // Mouse needs a real hover-capable pointer; touch/pen always count.
+      if (e.pointerType === "mouse" && !finePointerMq.matches) return;
+      setPointer(e);
+    };
     const onLeave = () => {
       pointer.x = -9999;
       pointer.y = -9999;
+      wake();
+    };
+    // Touch: a tap bursts the field under the finger; lifting springs it back.
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") setPointer(e);
+    };
+    const onUp = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") onLeave();
+    };
+    // Scroll: brush the whole field with the scroll velocity so phones get
+    // a reaction from the natural gesture (dragging the page).
+    let lastScrollY = window.scrollY;
+    const onScroll = () => {
+      const dy = window.scrollY - lastScrollY;
+      lastScrollY = window.scrollY;
+      if (!dy) return;
+      const push = Math.max(-2.4, Math.min(2.4, dy * 0.07));
+      for (const p of particles) {
+        p.vy -= push * (0.5 + p.scale * 0.7);
+        p.vx += push * 0.3 * Math.sin(p.hx * 0.045 + p.hy * 0.03);
+      }
       wake();
     };
 
@@ -226,12 +252,20 @@ export default function DaisyField({ className }: { className?: string }) {
     // Listen on window so the field reacts even under overlaying hero text.
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerleave", onLeave);
+    window.addEventListener("pointerdown", onDown, { passive: true });
+    window.addEventListener("pointerup", onUp, { passive: true });
+    window.addEventListener("pointercancel", onUp, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      window.removeEventListener("scroll", onScroll);
     };
   }, []);
 

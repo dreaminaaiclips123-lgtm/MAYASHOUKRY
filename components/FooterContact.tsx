@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { IconArrowUpRight } from "@tabler/icons-react";
 import ContactForm from "./ContactForm";
 
 /**
@@ -42,7 +43,7 @@ export default function FooterContact() {
                 : "group-hover:translate-x-2 group-hover:-translate-y-2"
             }`}
           >
-            ↗
+            <IconArrowUpRight className="h-[0.85em] w-[0.85em]" stroke={2.5} />
           </span>
         </span>
       </button>

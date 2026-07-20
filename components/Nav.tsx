@@ -52,7 +52,7 @@ export default function Nav() {
           aria-label="Maya Shoukry, home"
         >
           <DaisyMark className="h-8 w-8 spin-slow" />
-          <span className="text-sm font-extrabold tracking-tight max-sm:hidden">
+          <span className="text-sm font-extrabold tracking-tight">
             MAYA SHOUKRY
           </span>
         </Link>

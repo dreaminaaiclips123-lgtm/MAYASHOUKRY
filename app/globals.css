@@ -286,8 +286,9 @@ html.custom-cursor .cursor-dot {
     transition: opacity 300ms ease-out;
   }
 
-  .marquee-track,
-  .spin-slow,
+  /* Slow ambient loops (marquee, daisy spin) stay on even under reduced
+     motion — they're the site's brand energy and iOS enables this setting
+     broadly. Only the faster roll/ping effects are stopped. */
   .ticker-roll,
   .animate-ping {
     animation: none;

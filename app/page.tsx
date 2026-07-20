@@ -7,6 +7,7 @@ import DaisyField from "@/components/DaisyField";
 import HeroParallax from "@/components/HeroParallax";
 import ScrambleName from "@/components/ScrambleName";
 import Image from "next/image";
+import { IconArrowDown } from "@tabler/icons-react";
 
 // Sticker tilts for the work grid: enter-tilt and resting-tilt per position.
 const TILTS = [
@@ -30,8 +31,8 @@ export default function Home() {
         <DaisyField className="absolute inset-0 h-full w-full" />
         <HeroParallax>
           <div className="pointer-events-none relative flex min-h-[100dvh] flex-col justify-center px-5 pt-24 sm:px-10">
-            <h1 className="pointer-events-auto text-[clamp(3rem,11.5vw,6rem)] font-extrabold leading-[0.95] tracking-tight">
-              <ScrambleName lines={["MAYA", "SHOUKRY"]} accentLine={1} />
+            <h1 className="pointer-events-auto text-[clamp(4rem,15vw,9rem)] font-extrabold leading-[0.95] tracking-tight">
+              <ScrambleName lines={["MAIZY"]} accentLine={0} />
             </h1>
 
             <div
@@ -47,7 +48,7 @@ export default function Home() {
                 className="pressable pointer-events-auto mt-8 inline-flex items-center gap-3 rounded-full bg-accent px-7 py-3.5 text-base font-extrabold text-accent-ink"
               >
                 See the work
-                <span aria-hidden>↓</span>
+                <IconArrowDown aria-hidden className="h-5 w-5" stroke={2.75} />
               </Link>
             </div>
           </div>

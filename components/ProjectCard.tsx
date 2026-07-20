@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { IconArrowUpRight } from "@tabler/icons-react";
 import type { Project } from "@/lib/projects";
 
 export default function ProjectCard({
@@ -35,7 +36,7 @@ export default function ProjectCard({
             aria-hidden
             className={`ml-2 inline-block ${arrowClass} transition-transform duration-300 ease-[var(--ease-out-strong)] group-hover:translate-x-1 group-hover:-translate-y-0.5`}
           >
-            ↗
+            <IconArrowUpRight className="h-[1em] w-[1em]" stroke={2.5} />
           </span>
         </h3>
         <p className="shrink-0 text-sm font-semibold text-muted">

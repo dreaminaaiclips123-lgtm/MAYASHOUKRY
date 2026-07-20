@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { IconArrowRight } from "@tabler/icons-react";
 import type { Metadata } from "next";
 import { getProject, getProjects } from "@/lib/projects";
 import Reveal from "@/components/Reveal";
@@ -94,9 +95,9 @@ export default async function ProjectPage({ params }: Props) {
             </div>
             <span
               aria-hidden
-              className="rounded-full bg-accent p-5 text-2xl leading-none text-accent-ink transition-transform duration-300 ease-[var(--ease-out-strong)] group-hover:translate-x-2"
+              className="rounded-full bg-accent p-5 leading-none text-accent-ink transition-transform duration-300 ease-[var(--ease-out-strong)] group-hover:translate-x-2"
             >
-              →
+              <IconArrowRight className="h-7 w-7" stroke={2.5} />
             </span>
           </Link>
         </Reveal>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { IconArrowUpRight } from "@tabler/icons-react";
 
 /**
  * Contact form. Submissions POST to Formspree, which delivers them to
@@ -132,7 +133,7 @@ export default function ContactForm() {
         className="pressable mt-8 inline-flex items-center gap-3 rounded-full bg-accent px-8 py-4 text-lg font-extrabold text-accent-ink disabled:opacity-60"
       >
         {status === "sending" ? "Sending…" : "Send it"}
-        <span aria-hidden>↗</span>
+        <IconArrowUpRight aria-hidden className="h-5 w-5" stroke={2.75} />
       </button>
     </form>
   );

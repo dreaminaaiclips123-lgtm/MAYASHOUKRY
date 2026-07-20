@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { IconArrowUpRight } from "@tabler/icons-react";
 
 /**
  * Vertical text ticker (the cityyboys-style "gigs" line): rolls between
@@ -26,7 +27,11 @@ export default function AvailabilityTicker({
             Available for commissions
           </span>
           <span className="block h-[1.4em] leading-[1.4em] text-accent">
-            Get in touch ↗
+            Get in touch{" "}
+            <IconArrowUpRight
+              className="inline h-[1em] w-[1em] align-[-0.15em]"
+              stroke={2.5}
+            />
           </span>
           <span className="block h-[1.4em] leading-[1.4em]">
             Available for commissions
